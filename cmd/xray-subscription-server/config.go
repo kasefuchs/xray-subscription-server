@@ -1,8 +1,8 @@
 package main
 
 import (
-	"codeberg.org/kasefuchs/extra/projects/xray-subscription-server/internal/app"
 	"codeberg.org/kasefuchs/go-kit/log"
+	"codeberg.org/kasefuchs/xray-subscription-server/internal/app"
 )
 
 type Config struct {

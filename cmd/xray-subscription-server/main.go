@@ -3,9 +3,9 @@ package main
 import (
 	"flag"
 
-	"codeberg.org/kasefuchs/extra/projects/xray-subscription-server/internal/app"
 	"codeberg.org/kasefuchs/go-kit/config"
 	"codeberg.org/kasefuchs/go-kit/log"
+	"codeberg.org/kasefuchs/xray-subscription-server/internal/app"
 	"github.com/knadh/koanf/parsers/yaml"
 )
 
@@ -14,7 +14,11 @@ func main() {
 	flag.Parse()
 
 	if err := config.LoadFile(*path, yaml.Parser()); err != nil {
-		log.Fatal().Err(err).Msg("Failed to load config file")
+		log.Warn().Err(err).Msg("Failed to load config from file")
+	}
+
+	if err := config.LoadEnv("XRSS"); err != nil {
+		log.Warn().Err(err).Msg("Failed to load config from env")
 	}
 
 	cfg, err := config.Build[Config]()

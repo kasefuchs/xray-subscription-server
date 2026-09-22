@@ -1,5 +1,5 @@
-codeberg.org/kasefuchs/go-kit v1.2.0 h1:cZeTsRQzy/HYrd6Hwp977r1qxUxpnGgRbCGJD6p5g0c=
-codeberg.org/kasefuchs/go-kit v1.2.0/go.mod h1:xCAFTsbXa7gCBkacdKi0z3XgRitURO2NcphzXqAsHdg=
+codeberg.org/kasefuchs/go-kit v1.3.0 h1:n6NkjTmN0uHWiR+WTl0nWJe9e1rBZtfeOswhFgzRGyc=
+codeberg.org/kasefuchs/go-kit v1.3.0/go.mod h1:xCAFTsbXa7gCBkacdKi0z3XgRitURO2NcphzXqAsHdg=
 github.com/andybalholm/brotli v1.2.2 h1:HzTuoo2ErYQqf5qvcJInB8uvqSVxRttzkFexPWtnceM=
 github.com/andybalholm/brotli v1.2.2/go.mod h1:rzTDkvFWvIrjDXZHkuS16NPggd91W3kUSvPlQ1pLaKY=
 github.com/apernet/quic-go v0.59.1-0.20260217092621-db4786c77a22 h1:00ziBGnLWQEcR9LThDwvxOznJJquJ9bYUdmBFnawLMU=

@@ -1,8 +1,8 @@
 package app
 
 import (
-	"codeberg.org/kasefuchs/extra/projects/xray-subscription-server/internal/pkg/link"
 	"codeberg.org/kasefuchs/go-kit/grpc/client"
+	"codeberg.org/kasefuchs/xray-subscription-server/internal/pkg/link"
 )
 
 type Config struct {

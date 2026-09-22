@@ -1,9 +1,9 @@
 package app
 
 import (
-	"codeberg.org/kasefuchs/extra/projects/xray-subscription-server/internal/pkg/subscription"
 	"codeberg.org/kasefuchs/go-kit/grpc/client"
 	"codeberg.org/kasefuchs/go-kit/log"
+	"codeberg.org/kasefuchs/xray-subscription-server/internal/pkg/subscription"
 	fiberzerolog "github.com/gofiber/contrib/v3/zerolog"
 	"github.com/gofiber/fiber/v3"
 	"github.com/xtls/xray-core/app/proxyman/command"

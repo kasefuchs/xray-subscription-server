@@ -1,7 +1,7 @@
 package app
 
 import (
-	"codeberg.org/kasefuchs/extra/projects/xray-subscription-server/internal/pkg/subscription"
+	"codeberg.org/kasefuchs/xray-subscription-server/internal/pkg/subscription"
 	"github.com/gofiber/fiber/v3"
 )
 

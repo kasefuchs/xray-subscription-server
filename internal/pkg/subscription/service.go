@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"net/url"
 
-	"codeberg.org/kasefuchs/extra/projects/xray-subscription-server/internal/pkg/link"
 	"codeberg.org/kasefuchs/go-kit/log"
+	"codeberg.org/kasefuchs/xray-subscription-server/internal/pkg/link"
 	"github.com/xtls/xray-core/app/proxyman/command"
 	"github.com/xtls/xray-core/core"
 )
@@ -53,7 +53,7 @@ func (s *Service) buildSubscription(inbounds []*core.InboundHandlerConfig, email
 			if !errors.Is(err, link.ErrUserNotFound) {
 				log.Warn().Err(err).Str("tag", tag).Msg("failed to build inbound links, skipping")
 			}
-			
+
 			continue
 		}
 
