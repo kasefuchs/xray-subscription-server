@@ -63,33 +63,33 @@ func receiverSettings(inbound *core.InboundHandlerConfig) (*proxyman.ReceiverCon
 	return receiver, nil
 }
 
-func addParam(q *url.Values, key, value string) {
+func setParam(q *url.Values, key, value string) {
 	if value != "" {
 		q.Set(key, value)
 	}
 }
 
-func addType(q *url.Values, stream *internet.StreamConfig) {
+func setType(q *url.Values, stream *internet.StreamConfig) {
 	t := stream.GetProtocolName()
 	if mapped, ok := linkTypes[t]; ok {
 		t = mapped
 	}
 
-	addParam(q, "type", t)
+	setParam(q, "type", t)
 }
 
-func addHostPath(q *url.Values, host, path string) {
-	addParam(q, "host", host)
-	addParam(q, "path", path)
+func setHostPath(q *url.Values, host, path string) {
+	setParam(q, "host", host)
+	setParam(q, "path", path)
 }
 
-func shortID(uuid string, ids [][]byte) string {
+func shortID(p []byte, ids [][]byte) string {
 	h := fnv.New32a()
-	h.Write([]byte(uuid))
+	h.Write(p)
 	return hex.EncodeToString(ids[h.Sum32()%uint32(len(ids))])
 }
 
-func addSecurity(q *url.Values, stream *internet.StreamConfig, uuid string) error {
+func applySecurity(q *url.Values, stream *internet.StreamConfig, seed []byte) error {
 	secs := stream.GetSecuritySettings()
 	if len(secs) == 0 {
 		return nil
@@ -103,7 +103,7 @@ func addSecurity(q *url.Values, stream *internet.StreamConfig, uuid string) erro
 	switch s := msg.(type) {
 	case *tls.Config:
 		q.Set("security", "tls")
-		addParam(q, "sni", s.ServerName)
+		setParam(q, "sni", s.ServerName)
 
 		if len(s.NextProtocol) > 0 {
 			q.Set("alpn", strings.Join(s.NextProtocol, ","))
@@ -119,13 +119,13 @@ func addSecurity(q *url.Values, stream *internet.StreamConfig, uuid string) erro
 		}
 
 		q.Set("pbk", base64.RawURLEncoding.EncodeToString(pbk))
-		q.Set("sid", shortID(uuid, s.ShortIds))
+		q.Set("sid", shortID(seed, s.ShortIds))
 	}
 
 	return nil
 }
 
-func addTransport(q *url.Values, stream *internet.StreamConfig) error {
+func applyTransport(q *url.Values, stream *internet.StreamConfig) error {
 	trans := stream.GetTransportSettings()
 	if len(trans) == 0 {
 		return nil
@@ -138,14 +138,14 @@ func addTransport(q *url.Values, stream *internet.StreamConfig) error {
 
 	switch s := msg.(type) {
 	case *websocket.Config:
-		addHostPath(q, s.Host, s.Path)
+		setHostPath(q, s.Host, s.Path)
 	case *httpupgrade.Config:
-		addHostPath(q, s.Host, s.Path)
+		setHostPath(q, s.Host, s.Path)
 	case *splithttp.Config:
-		addHostPath(q, s.Host, s.Path)
+		setHostPath(q, s.Host, s.Path)
 	case *grpc.Config:
-		addParam(q, "authority", s.Authority)
-		addParam(q, "serviceName", s.ServiceName)
+		setParam(q, "authority", s.Authority)
+		setParam(q, "serviceName", s.ServiceName)
 	}
 
 	return nil

@@ -2,15 +2,17 @@ package link
 
 import (
 	"net"
+	"net/url"
 	"strconv"
 
 	"github.com/xtls/xray-core/app/proxyman"
 )
 
 type Metadata struct {
-	Remark  string `koanf:"remark"`
-	Address string `koanf:"address"`
-	Port    uint16 `koanf:"port"`
+	Remark  string     `koanf:"remark"`
+	Address string     `koanf:"address"`
+	Port    uint16     `koanf:"port"`
+	Query   url.Values `koanf:"query"`
 }
 
 func (m Metadata) Host(receiver *proxyman.ReceiverConfig) string {
