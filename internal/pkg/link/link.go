@@ -8,10 +8,17 @@ import (
 	"github.com/xtls/xray-core/app/proxyman"
 	"github.com/xtls/xray-core/core"
 	"github.com/xtls/xray-core/proxy/vless"
+	vlessinbound "github.com/xtls/xray-core/proxy/vless/inbound"
+	"google.golang.org/protobuf/proto"
 )
 
 func Build(inbound *core.InboundHandlerConfig, metadata []Metadata, email string) ([]*url.URL, error) {
-	user, err := findUser(inbound, email)
+	settings, err := proxySettings(inbound)
+	if err != nil {
+		return nil, err
+	}
+
+	user, err := findUser(settings, email)
 	if err != nil {
 		return nil, err
 	}
@@ -28,7 +35,7 @@ func Build(inbound *core.InboundHandlerConfig, metadata []Metadata, email string
 
 	uris := make([]*url.URL, 0, len(metadata))
 	for _, meta := range metadata {
-		uri, err := linkURI(account, receiver, meta)
+		uri, err := linkURI(settings, account, receiver, meta)
 		if err != nil {
 			return nil, err
 		}
@@ -41,6 +48,8 @@ func Build(inbound *core.InboundHandlerConfig, metadata []Metadata, email string
 
 func applyMetadata(uri *url.URL, receiver *proxyman.ReceiverConfig, m Metadata, seed []byte) error {
 	q := uri.Query()
+
+	setType(&q, receiver.StreamSettings)
 
 	if err := applySecurity(&q, receiver.StreamSettings, seed); err != nil {
 		return fmt.Errorf("%w: %w", ErrSecuritySettings, err)
@@ -58,19 +67,24 @@ func applyMetadata(uri *url.URL, receiver *proxyman.ReceiverConfig, m Metadata, 
 	return nil
 }
 
-func linkURI(account any, receiver *proxyman.ReceiverConfig, m Metadata) (*url.URL, error) {
+func linkURI(settings proto.Message, account proto.Message, receiver *proxyman.ReceiverConfig, m Metadata) (*url.URL, error) {
 	var (
 		uri  *url.URL
 		seed []byte
 	)
 
-	switch acc := account.(type) {
-	case *vless.Account:
-		uri = vlessURI(acc, receiver)
+	switch cfg := settings.(type) {
+	case *vlessinbound.Config:
+		acc, ok := account.(*vless.Account)
+		if !ok {
+			return nil, fmt.Errorf("%w: %T", ErrUnsupportedProtocol, account)
+		}
+
+		uri = vlessURI(cfg, acc)
 		seed = []byte(acc.Id)
 
 	default:
-		return nil, fmt.Errorf("%w: %T", ErrUnsupportedProtocol, acc)
+		return nil, fmt.Errorf("%w: %T", ErrUnsupportedProtocol, cfg)
 	}
 
 	applyMetadata(uri, receiver, m, seed)

@@ -20,33 +20,35 @@ import (
 	"github.com/xtls/xray-core/transport/internet/tls"
 	"github.com/xtls/xray-core/transport/internet/websocket"
 	"golang.org/x/crypto/curve25519"
+	"google.golang.org/protobuf/proto"
 )
 
 var linkTypes = map[string]string{
 	"splithttp": "xhttp",
 }
 
-func findUser(inbound *core.InboundHandlerConfig, email string) (*protocol.User, error) {
-	msg, err := inbound.ProxySettings.GetInstance()
+func findUser(settings proto.Message, email string) (*protocol.User, error) {
+	switch cfg := settings.(type) {
+	case *vless.Config:
+		for _, user := range cfg.Clients {
+			if user.Email == email {
+				return user, nil
+			}
+		}
+
+		return nil, ErrUserNotFound
+	default:
+		return nil, fmt.Errorf("%w: %T", ErrUnsupportedProtocol, settings)
+	}
+}
+
+func proxySettings(inbound *core.InboundHandlerConfig) (proto.Message, error) {
+	settings, err := inbound.ProxySettings.GetInstance()
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrInvalidProxySettings, err)
 	}
 
-	var users []*protocol.User
-	switch cfg := msg.(type) {
-	case *vless.Config:
-		users = cfg.Clients
-	default:
-		return nil, fmt.Errorf("%w: %T", ErrUnsupportedProtocol, msg)
-	}
-
-	for _, user := range users {
-		if user.Email == email {
-			return user, nil
-		}
-	}
-
-	return nil, ErrUserNotFound
+	return settings, nil
 }
 
 func receiverSettings(inbound *core.InboundHandlerConfig) (*proxyman.ReceiverConfig, error) {
@@ -143,6 +145,7 @@ func applyTransport(q *url.Values, stream *internet.StreamConfig) error {
 		setHostPath(q, s.Host, s.Path)
 	case *splithttp.Config:
 		setHostPath(q, s.Host, s.Path)
+		setParam(q, "mode", s.Mode)
 	case *grpc.Config:
 		setParam(q, "authority", s.Authority)
 		setParam(q, "serviceName", s.ServiceName)

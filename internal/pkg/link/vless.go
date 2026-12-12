@@ -3,11 +3,11 @@ package link
 import (
 	"net/url"
 
-	"github.com/xtls/xray-core/app/proxyman"
 	"github.com/xtls/xray-core/proxy/vless"
+	vlessinbound "github.com/xtls/xray-core/proxy/vless/inbound"
 )
 
-func vlessURI(account *vless.Account, receiver *proxyman.ReceiverConfig) *url.URL {
+func vlessURI(settings *vlessinbound.Config, account *vless.Account) *url.URL {
 	uri := &url.URL{
 		Scheme: "vless",
 		User:   url.User(account.Id),
@@ -15,8 +15,8 @@ func vlessURI(account *vless.Account, receiver *proxyman.ReceiverConfig) *url.UR
 
 	q := uri.Query()
 
-	setType(&q, receiver.StreamSettings)
 	setParam(&q, "flow", account.Flow)
+	setParam(&q, "encryption", settings.Decryption)
 
 	uri.RawQuery = q.Encode()
 	return uri
