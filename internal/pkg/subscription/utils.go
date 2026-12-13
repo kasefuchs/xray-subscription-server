@@ -4,10 +4,16 @@ import (
 	"encoding/base64"
 	"net/url"
 	"strings"
+
+	"codeberg.org/kasefuchs/xray-subscription-server/internal/pkg/userinfo"
 )
 
-func render(uris []*url.URL) []byte {
+func render(uris []*url.URL, info userinfo.Info) []byte {
 	var sb strings.Builder
+
+	sb.WriteString(info.Line())
+	sb.WriteByte('\n')
+
 	for _, u := range uris {
 		sb.WriteString(u.String())
 		sb.WriteByte('\n')
