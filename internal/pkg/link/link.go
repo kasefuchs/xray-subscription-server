@@ -80,13 +80,16 @@ func linkURI(settings proto.Message, account proto.Message, receiver *proxyman.R
 			return nil, fmt.Errorf("%w: %T", ErrUnsupportedProtocol, account)
 		}
 
-		uri = vlessURI(cfg, acc)
+		uri = vlessURI(cfg, acc, m.VLESS)
 		seed = []byte(acc.Id)
 
 	default:
 		return nil, fmt.Errorf("%w: %T", ErrUnsupportedProtocol, cfg)
 	}
 
-	applyMetadata(uri, receiver, m, seed)
+	if err := applyMetadata(uri, receiver, m, seed); err != nil {
+		return nil, err
+	}
+
 	return uri, nil
 }

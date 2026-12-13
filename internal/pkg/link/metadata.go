@@ -13,6 +13,12 @@ type Metadata struct {
 	Address string     `koanf:"address"`
 	Port    uint16     `koanf:"port"`
 	Query   url.Values `koanf:"query"`
+
+	VLESS VLESSMetadata `koanf:"vless"`
+}
+
+type VLESSMetadata struct {
+	Route uint16 `koanf:"route"`
 }
 
 func (m Metadata) Host(receiver *proxyman.ReceiverConfig) string {
