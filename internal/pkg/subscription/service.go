@@ -3,6 +3,7 @@ package subscription
 import (
 	"context"
 
+	"codeberg.org/kasefuchs/go-kit/log"
 	"codeberg.org/kasefuchs/xray-subscription-server/internal/pkg/link"
 	"codeberg.org/kasefuchs/xray-subscription-server/internal/pkg/userinfo"
 )
@@ -25,5 +26,10 @@ func (s *Service) Subscription(ctx context.Context, email string) ([]byte, error
 		return nil, err
 	}
 
-	return render(uris, s.userinfo.Info(ctx, email)), nil
+	info, err := s.userinfo.Info(ctx, email)
+	if err != nil {
+		log.Warn().Err(err).Str("email", email).Msg("failed to get user info")
+	}
+
+	return render(uris, info), nil
 }

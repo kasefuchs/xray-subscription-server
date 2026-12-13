@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"strings"
 
-	"codeberg.org/kasefuchs/go-kit/log"
 	statscommand "github.com/xtls/xray-core/app/stats/command"
 )
 
@@ -17,13 +16,12 @@ func NewService(stats statscommand.StatsServiceClient) *Service {
 	return &Service{stats}
 }
 
-func (s *Service) Info(ctx context.Context, email string) Info {
+func (s *Service) Info(ctx context.Context, email string) (*Info, error) {
 	response, err := s.stats.QueryStats(ctx, &statscommand.QueryStatsRequest{
 		Pattern: fmt.Sprintf("user>>>%s>>>traffic>>>", email),
 	})
 	if err != nil {
-		log.Warn().Err(err).Str("email", email).Msg("failed to query user traffic")
-		return Info{}
+		return nil, fmt.Errorf("%w: %w", ErrQueryStats, err)
 	}
 
 	var info Info
@@ -36,5 +34,5 @@ func (s *Service) Info(ctx context.Context, email string) Info {
 		}
 	}
 
-	return info
+	return &info, nil
 }
